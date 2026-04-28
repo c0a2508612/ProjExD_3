@@ -1,4 +1,3 @@
-from types import NoneType
 import os
 import random
 import sys
@@ -145,6 +144,37 @@ class Bomb:
         self.rct.move_ip(self.vx, self.vy)
         screen.blit(self.img, self.rct)
 
+        
+class Explosion:
+    """
+    爆発エフェクトのためのクラス
+    """
+    def __init__(self, bomb: Bomb, screen: pg.Surface, time: int):
+        self.life = time
+        self.surface_list = [pg.image.load("./fig/explosion.gif"), pg.image.load("./fig/explosion.gif")]
+        self.surface_rct_list: list[pg.Rect] = []
+        for surface in self.surface_list:
+            pg.transform.flip(self.surface_list[0], True, True)
+            surface_rct = surface.get_rect()
+            surface_rct.center = bomb.rct.center
+            self.surface_rct_list.append(surface_rct)
+        self.surface = self.surface_list[0]
+    
+    def update(self, screen: pg.Surface):
+        """
+        爆弾の爆発エフェクトを表示させます。
+        引数:
+        screen: pg.Surface 画面のSurface
+        """
+        self.life -= 1
+        if self.life > 0:
+            self.surface = self.surface_list[0]
+            screen.blit(self.surface, self.surface_rct_list[0])
+            self.surface = self.surface_list[1]
+            screen.blit(self.surface, self.surface_rct_list[1])
+            
+
+
 
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
@@ -155,6 +185,7 @@ def main():
     bombs = [Bomb((255, 0, 0), 10) for b in range(NUM_OF_BOMBS)]
     beam = None  # ゲーム初期化時にはビームは存在しない
     clock = pg.time.Clock()
+    explosions: list[Explosion] = []
     tmr = 0
     while True:
         for event in pg.event.get():
@@ -178,14 +209,15 @@ def main():
         for i, b in enumerate(bombs):
             if beam is not None:
                 if b.rct.colliderect(beam.rct):
+                    explosions.append(Explosion(b, screen, 3))
                     b = None
                     bombs[i] = None
                     beam = None
                     bird.change_img(6, screen)
                     pg.display.update()
-                    time.sleep(1) 
         
         bombs = [b for b in bombs if b is not None]
+        explosions = [explosion for explosion in explosions if explosion.life > 0]
 
 
         key_lst = pg.key.get_pressed()
@@ -196,6 +228,9 @@ def main():
 
         for b in bombs:
             b.update(screen)
+            
+        for explosion in explosions:
+            explosion.update(screen)
 
         pg.display.update()
         tmr += 1
