@@ -1,4 +1,3 @@
-from types import NoneType
 import os
 import random
 import sys
