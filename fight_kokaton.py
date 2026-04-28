@@ -157,9 +157,9 @@ def main():
         for event in pg.event.get():
             if event.type == pg.QUIT:
                 return
-            # if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
-            #     # スペースキー押下でBeamクラスのインスタンス生成
-            #     beam = Beam(bird)
+            if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
+              # スペースキー押下でBeamクラスのインスタンス生成
+                beam = Beam(bird)
         screen.blit(bg_img, [0, 0])
 
         if bird.rct.colliderect(bomb.rct):
@@ -171,7 +171,9 @@ def main():
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
-        # beam.update(screen)
+        if beam is not None:
+            beam.update(screen)
+            
         bomb.update(screen)
         pg.display.update()
         tmr += 1
