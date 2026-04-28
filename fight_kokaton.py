@@ -209,7 +209,7 @@ def main():
         for i, b in enumerate(bombs):
             if beam is not None:
                 if b.rct.colliderect(beam.rct):
-                    explosions.append(Explosion(b, screen, 3))
+                    explosions.append(Explosion(b, screen, 10))
                     b = None
                     bombs[i] = None
                     beam = None
