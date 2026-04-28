@@ -144,6 +144,37 @@ class Bomb:
         self.rct.move_ip(self.vx, self.vy)
         screen.blit(self.img, self.rct)
 
+        
+class Explosion:
+    """
+    爆発エフェクトのためのクラス
+    """
+    def __init__(self, bomb: Bomb, screen: pg.Surface, time: int):
+        self.life = time
+        self.surface_list = [pg.image.load("./fig/explosion.gif"), pg.image.load("./fig/explosion.gif")]
+        self.surface_rct_list: list[pg.Rect] = []
+        for surface in self.surface_list:
+            pg.transform.flip(self.surface_list[0], True, True)
+            surface_rct = surface.get_rect()
+            surface_rct.center = bomb.rct.center
+            self.surface_rct_list.append(surface_rct)
+        self.surface = self.surface_list[0]
+    
+    def update(self, screen: pg.Surface):
+        """
+        爆弾の爆発エフェクトを表示させます。
+        引数:
+        screen: pg.Surface 画面のSurface
+        """
+        self.life -= 1
+        if self.life > 0:
+            self.surface = self.surface_list[0]
+            screen.blit(self.surface, self.surface_rct_list[0])
+            self.surface = self.surface_list[1]
+            screen.blit(self.surface, self.surface_rct_list[1])
+            
+
+
 
 class Score:
     """
@@ -175,6 +206,7 @@ def main():
     beams: list[Beam] = []
     clock = pg.time.Clock()
     score = Score(screen)
+    explosions: list[Explosion] = []
     tmr = 0
     while True:
         for event in pg.event.get():
@@ -199,19 +231,20 @@ def main():
             for beam in beams:
                 if bomb is not None:
                     if bomb.rct.colliderect(beam.rct):
+                        explosions.append(Explosion(bomb, screen, 10))
                         bomb = None
                         bombs[i] = None
                         beam = None
                         bird.change_img(6, screen)
                         pg.display.update()
-                        time.sleep(1)
                     # はみ出たら消す
                     elif beam.rct.x >= WIDTH or beam.rct.y >= HEIGHT:
                         beams.remove(beam)
                     
         
-        bombs = [bomb for bomb in bombs if bomb is not None]
+        bombs = [b for b in bombs if b is not None]
         beams = [beam for beam in beams if beam is not None]
+        explosions = [explosion for explosion in explosions if explosion.life > 0]
 
 
         key_lst = pg.key.get_pressed()
@@ -222,6 +255,9 @@ def main():
 
         for bomb in bombs:
             bomb.update(screen)
+            
+        for explosion in explosions:
+            explosion.update(screen)
 
         score.update(screen)
 
