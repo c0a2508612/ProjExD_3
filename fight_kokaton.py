@@ -151,14 +151,19 @@ class Score:
     スコア表示のためのクラス
     """
     def __init__(self, screen:pg.Surface):
+        self.point = 0
         self.font = pg.font.SysFont(None, 30)
-        self.surface = self.font.render("Score: 0", 0, (0, 0, 255))
+        self.surface = self.font.render(f"Score: {str(self.point)}", 0, (0, 0, 255))
         self.rect = self.surface.get_rect()
-        screen.blit(self.surface, (100, HEIGHT-50))
         
-    def update(self, point: int, screen: pg.Surface):
-        self.surface = self.font.render(f"Score: {str(point)}", 0, (0, 0, 255))
-        screen.blit(self.surface)
+    def update(self, screen: pg.Surface):
+        """スコア表示を更新します。
+
+        Args:
+            screen (pg.Surface): 画面となるSurfaceを入力します。
+        """
+        self.surface = self.font.render(f"Score: {str(self.point)}", 0, (0, 0, 255))
+        screen.blit(self.surface, (100, HEIGHT-50))
 
 
 def main():
@@ -198,7 +203,7 @@ def main():
                     bombs[i] = None
                     beam = None
                     bird.change_img(6, screen)
-                    score.update(1, screen)
+                    score.point += 1
                     pg.display.update()
                     time.sleep(1) 
         
@@ -213,6 +218,8 @@ def main():
 
         for b in bombs:
             b.update(screen)
+
+        score.update(screen)
 
         pg.display.update()
         tmr += 1
