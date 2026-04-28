@@ -236,6 +236,7 @@ def main():
                         bombs[i] = None
                         beam = None
                         bird.change_img(6, screen)
+                        score.point += 1
                         pg.display.update()
                     # はみ出たら消す
                     elif beam.rct.x >= WIDTH or beam.rct.y >= HEIGHT:
