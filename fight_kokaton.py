@@ -7,7 +7,7 @@ import pygame as pg
 
 WIDTH = 1100  # ゲームウィンドウの幅
 HEIGHT = 650  # ゲームウィンドウの高さ
-NUM_OF_BOMBS = 5 # 爆弾の数
+NUM_OF_BOMBS = 5  # 爆弾の数
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -144,14 +144,18 @@ class Bomb:
         self.rct.move_ip(self.vx, self.vy)
         screen.blit(self.img, self.rct)
 
-        
+
 class Explosion:
     """
     爆発エフェクトのためのクラス
     """
+
     def __init__(self, bomb: Bomb, screen: pg.Surface, time: int):
         self.life = time
-        self.surface_list = [pg.image.load("./fig/explosion.gif"), pg.image.load("./fig/explosion.gif")]
+        self.surface_list = [
+            pg.image.load("./fig/explosion.gif"),
+            pg.image.load("./fig/explosion.gif"),
+        ]
         self.surface_rct_list: list[pg.Rect] = []
         for surface in self.surface_list:
             pg.transform.flip(self.surface_list[0], True, True)
@@ -159,7 +163,7 @@ class Explosion:
             surface_rct.center = bomb.rct.center
             self.surface_rct_list.append(surface_rct)
         self.surface = self.surface_list[0]
-    
+
     def update(self, screen: pg.Surface):
         """
         爆弾の爆発エフェクトを表示させます。
@@ -172,20 +176,19 @@ class Explosion:
             screen.blit(self.surface, self.surface_rct_list[0])
             self.surface = self.surface_list[1]
             screen.blit(self.surface, self.surface_rct_list[1])
-            
-
 
 
 class Score:
     """
     スコア表示のためのクラス
     """
-    def __init__(self, screen:pg.Surface):
+
+    def __init__(self, screen: pg.Surface):
         self.point = 0
         self.font = pg.font.SysFont(None, 30)
         self.surface = self.font.render(f"Score: {str(self.point)}", 0, (0, 0, 255))
         self.rect = self.surface.get_rect()
-        
+
     def update(self, screen: pg.Surface):
         """スコア表示を更新します。
 
@@ -193,7 +196,7 @@ class Score:
             screen (pg.Surface): 画面となるSurfaceを入力します。
         """
         self.surface = self.font.render(f"Score: {str(self.point)}", 0, (0, 0, 255))
-        screen.blit(self.surface, (100, HEIGHT-50))
+        screen.blit(self.surface, (100, HEIGHT - 50))
 
 
 def main():
@@ -213,7 +216,7 @@ def main():
             if event.type == pg.QUIT:
                 return
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
-              # スペースキー押下でBeamクラスのインスタンス生成
+                # スペースキー押下でBeamクラスのインスタンス生成
                 beams.append(Beam(bird))
         screen.blit(bg_img, [0, 0])
 
@@ -222,7 +225,9 @@ def main():
                 bird.change_img(8, screen)
                 font = pg.font.Font(None, 80)
                 text = font.render("GAME OVER", True, (255, 0, 0))
-                screen.blit(text, [WIDTH//2-text.width//2, HEIGHT//2-text.height//2])
+                screen.blit(
+                    text, [WIDTH // 2 - text.width // 2, HEIGHT // 2 - text.height // 2]
+                )
                 pg.display.update()
                 time.sleep(1)
                 return
@@ -241,12 +246,10 @@ def main():
                     # はみ出たら消す
                     elif beam.rct.x >= WIDTH or beam.rct.y >= HEIGHT:
                         beams.remove(beam)
-                    
-        
+
         bombs = [b for b in bombs if b is not None]
         beams = [beam for beam in beams if beam is not None]
         explosions = [explosion for explosion in explosions if explosion.life > 0]
-
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
@@ -256,7 +259,7 @@ def main():
 
         for bomb in bombs:
             bomb.update(screen)
-            
+
         for explosion in explosions:
             explosion.update(screen)
 
