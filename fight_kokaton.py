@@ -1,3 +1,4 @@
+from types import NoneType
 import os
 import random
 import sys
@@ -7,6 +8,7 @@ import pygame as pg
 
 WIDTH = 1100  # ゲームウィンドウの幅
 HEIGHT = 650  # ゲームウィンドウの高さ
+NUM_OF_BOMBS = 5 # 爆弾の数
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -149,7 +151,8 @@ def main():
     screen = pg.display.set_mode((WIDTH, HEIGHT))
     bg_img = pg.image.load("fig/pg_bg.jpg")
     bird = Bird((300, 200))
-    bomb = Bomb((255, 0, 0), 10)
+    # bomb = Bomb((255, 0, 0), 10)
+    bombs = [Bomb((255, 0, 0), 10) for b in range(NUM_OF_BOMBS)]
     beam = None  # ゲーム初期化時にはビームは存在しない
     clock = pg.time.Clock()
     tmr = 0
@@ -162,22 +165,25 @@ def main():
                 beam = Beam(bird)
         screen.blit(bg_img, [0, 0])
 
-        if bomb is not None:
-            if bird.rct.colliderect(bomb.rct):
-                # ゲームオーバー時に，こうかとん画像を切り替え，1秒間表示させる
+        for b in bombs:
+            if bird.rct.colliderect(b.rct):
                 bird.change_img(8, screen)
                 pg.display.update()
                 time.sleep(1)
                 return
 
-        if bomb is not None:
+        for i, b in enumerate(bombs):
             if beam is not None:
-                if bomb.rct.colliderect(beam.rct):
+                if b.rct.colliderect(beam.rct):
+                    b = None
+                    bombs[i] = None
                     beam = None
-                    bomb = None
                     bird.change_img(6, screen)
                     pg.display.update()
-                    time.sleep(1)
+                    time.sleep(1) 
+        
+        bombs = [b for b in bombs if b is not None]
+
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
@@ -185,8 +191,8 @@ def main():
         if beam is not None:
             beam.update(screen)
 
-        if bomb is not None: 
-            bomb.update(screen)
+        for b in bombs:
+            b.update(screen)
 
         pg.display.update()
         tmr += 1
